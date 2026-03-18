@@ -1,304 +1,558 @@
 # Уточнение требований (Requirements Clarification)
 
-## Что это
-Уточнение требований (Requirements Clarification) — это этап, на котором расплывчатый запрос вроде «спроектируй enterprise AI assistant» превращается не просто в понятную постановку задачи, а в набор решений, которые ограничивают допустимую архитектуру.
+## Что это (простыми словами)
+Уточнение требований — это способ превратить расплывчатую задачу в понятную инженерную задачу.
 
-Для AI system design это не вводная формальность и не список вежливых вопросов. Это механизм, который определяет:
-- что система вообще должна делать и что она делать не должна;
-- где находится source of truth;
-- можно ли доверять ответу модели без проверки;
-- какие компоненты обязательны, а какие являются избыточностью;
-- какой failure mode допустим, а какой является production incident.
+Если вам говорят: «Спроектируй AI-ассистента для компании», этого недостаточно.
 
-Одна и та же базовая технология, например большие языковые модели (Large Language Models, LLMs), может лежать под customer support assistant, coding copilot и internal research assistant. Но архитектура будет разной, потому что различаются grounding, latency budget, freshness, risk, authority boundary и operating model.
+Нужно понять:
+- кто им будет пользоваться;
+- что именно он должен делать;
+- где он может ошибаться;
+- насколько быстро он должен отвечать;
+- на какие данные он имеет право опираться.
+
+Пока этого нет, архитектуру выбирать рано.
+
+## Объяснение без сложных терминов
+Представьте, что вас просят построить мост.
+
+Если не уточнить, для кого он нужен, можно сделать красивый пешеходный мост там, где должен был быть грузовой.
+
+С AI-системами то же самое.
+
+Одна и та же модель может лежать в основе:
+- customer support assistant;
+- internal knowledge bot;
+- coding copilot;
+- AI-агента, который запускает действия от имени пользователя.
+
+Технология похожая. Архитектура разная.
+
+Причина простая: у этих систем разные ограничения.
+
+Где-то важна скорость.
+
+Где-то важна точность.
+
+Где-то нельзя отвечать без ссылки на источник.
+
+Где-то нельзя выполнять действие без подтверждения человека.
+
+Поэтому уточнение требований — это не формальность.
+
+Это этап, который сужает пространство решений.
 
 ## Зачем это нужно
-Слабые дизайны почти всегда ломаются не потому, что кандидат не знает названия компонентов, а потому что он проектирует систему под шаблон, а не под реальные ограничения. Уточнение требований нужно, потому что именно оно определяет архитектуру:
+Без уточнения требований команда почти всегда проектирует систему по шаблону.
 
-- определяет, нужен ли realtime inference или допустим asynchronous flow;
-- показывает, нужен ли retrieval (извлечение контекста) вообще, и если нужен, то из каких источников;
-- задаёт главный ограничитель: latency, quality, cost, safety, privacy или compliance;
-- определяет, нужен ли human-in-the-loop как обязательный control point или только как fallback;
-- показывает, где находится реальная сложность: model serving, data freshness, access control, tool execution, evaluation или governance;
-- отделяет user-facing проблему от implementation detail, чтобы не проектировать дорогую и ненужную систему.
+Например, сразу добавляет `LLM`, vector database, orchestration, caching и набор агентов.
 
-На интервью это особенно важно: сильный кандидат сначала сужает пространство решений, затем делает assumptions, затем связывает требования с архитектурой. Слабый кандидат сразу говорит «добавим vector database, orchestration и caching», ещё не поняв, меняют ли эти компоненты outcome.
+Это выглядит современно, но не всегда решает реальную задачу.
 
-## Как это работает
-Практически уточнение требований идёт от продукта к ограничениям, а от ограничений к архитектуре.
+Уточнение требований нужно, чтобы:
+- отделить полезные компоненты от лишних;
+- понять главный риск системы;
+- определить, что считается хорошим результатом;
+- зафиксировать, какие ошибки допустимы, а какие нет;
+- выбрать архитектуру под задачу, а не под модный паттерн.
 
-1. Определить основного пользователя и его job-to-be-done.
-   Нужно понять, кто пользуется системой, в каком контексте, что именно он пытается достичь и что считается завершённой задачей. Без этого невозможно понять, нужна ли conversational system, workflow engine или просто high-quality retrieval.
-2. Зафиксировать core task.
-   Это может быть generation, question answering, summarization, extraction, ranking, classification, tool use или orchestration агентного workflow. Тип задачи сразу влияет на выбор модели, evaluation и формат output contract.
-3. Уточнить входы, выходы и режим взаимодействия.
-   Какие данные приходят на вход, что должно выйти на выходе, обязателен ли grounding, сколько длится сессия, нужен ли memory layer, синхронная это система или асинхронная.
-4. Разделить must-have и nice-to-have.
-   Это защищает от overengineering. Архитектура должна в первую очередь обслуживать то, без чего система не имеет ценности, а не все потенциальные улучшения.
-5. Сделать явными нефункциональные требования (Non-Functional Requirements).
-   Нужно спросить про latency budget, throughput, availability, cost ceiling, privacy, security, residency и compliance. Эти параметры часто сильнее влияют на дизайн, чем сама модель.
-6. Превратить «хорошее качество» в измеримый набор свойств.
-   Например: factuality, groundedness, hallucination rate, citation accuracy, task success rate, deflection rate, human acceptance rate, action success rate.
-7. Уточнить границы данных и полномочий системы.
-   Какие источники являются source of truth, как часто они обновляются, кто имеет доступ, какие документы можно индексировать, может ли система выполнять действия от лица пользователя.
-8. Явно зафиксировать assumptions.
-   Если часть данных не дана, нужно озвучить разумные предположения, отметить риск и двигаться дальше. Это не слабость, а способ управлять неопределённостью и не зависнуть в бесконечном clarification loop.
+На интервью это особенно важно.
 
-## Ключевые компоненты / параметры
-- Пользовательский сегмент: внешний пользователь, внутренний сотрудник, аналитик, разработчик, оператор, compliance reviewer.
-- Тип задачи: `Q&A`, summarization, extraction, generation, search, recommendation, tool use, automation.
-- Режим взаимодействия: one-shot, conversational, batch, event-driven, copilot-in-the-loop.
-- Контракт входа и выхода: текст, документы, изображения, structured data, ranking, API-actions, draft artifacts.
-- Требования к качеству: точность, полнота, groundedness, style control, safety, determinism, reproducibility.
-- Характеристики данных: freshness, ownership, trust level, update frequency, access model, retention, lineage.
-- Профиль нагрузки: requests per second, concurrency, burst pattern, token volume, long-context share.
-- Риск-профиль: data leakage, harmful output, financial loss, policy violation, incorrect action execution.
-- Ограничения: latency, availability, cost, deployment model, geography, residency, compliance.
-- Метрики успеха: task completion rate, resolution rate, adoption, escalation rate, override rate, citation correctness.
+Сильный кандидат не начинает с компонентов.
 
-## Architecture-driving questions
-Это самый полезный набор вопросов на интервью: не любые уточнения, а только те, которые меняют архитектуру.
+Сильный кандидат сначала уточняет ограничения, затем делает assumptions, а уже потом выбирает архитектуру.
 
-### Model choice
-- Нужна ли latency на уровне `<2s` для user-facing ответа?
-  Архитектурное влияние: ограничивает размер модели, глубину reasoning pipeline, объём context window и число дополнительных стадий перед генерацией.
-- Нужна ли глубокая reasoning depth или достаточно fast pattern completion?
-  Архитектурное влияние: определяет, нужен ли более сильный reasoning model, multi-step decomposition, planner-executor pattern или достаточно small/medium model.
-- Требуется ли multimodal input или output?
-  Архитектурное влияние: меняет класс модели, preprocessing pipeline и стоимость inference.
-- Нужна ли строгая format adherence: JSON, schema-bound output, tool arguments?
-  Архитектурное влияние: может потребовать constrained decoding, validation layer, repair loop и model selection по structured output reliability.
+## Где это используется
+Уточнение требований нужно почти в любом system design discussion.
 
-### Retrieval (RAG)
-- Нужны ли ответы только на основе внешних или внутренних источников?
-  Архитектурное влияние: если да, нужен Retrieval-Augmented Generation (RAG), indexing pipeline, access-aware retrieval и grounding policy.
-- Насколько свежими должны быть данные: минуты, часы, дни, недели?
-  Архитектурное влияние: определяет, нужен ли near-real-time indexing, streaming ingestion, cache invalidation и отказ от статических embeddings.
-- Достаточно ли top-k retrieval, или нужен reranking и multi-hop retrieval?
-  Архитектурное влияние: меняет retrieval depth, latency budget и сложность search stack.
-- Обязательны ли цитаты (citations) и трассируемость ответа?
-  Архитектурное влияние: нужен citation layer, source attribution и запрет на ungrounded generation в чувствительных сценариях.
+Чаще всего оно встречается в таких сценариях:
+- проектирование enterprise assistant;
+- проектирование RAG-системы;
+- проектирование copilots для сотрудников;
+- проектирование AI-агентов с tool use;
+- проектирование batch AI pipeline;
+- обсуждение redesign существующей системы.
 
-### Interaction model
-- Система работает в real-time или допустим asynchronous execution?
-  Архитектурное влияние: определяет synchronous API против job queue, webhook/callback pattern, progress tracking и timeout strategy.
-- Сценарий single-turn или conversational?
-  Архитектурное влияние: влияет на memory strategy, session state, summarization of history и стоимость long-lived context.
-- Модель только отвечает или ещё и выполняет действия?
-  Архитектурное влияние: добавляет tool execution layer, permission checks, idempotency, rollback и audit trail.
-- Пользователь ожидает draft, final answer или interactive co-pilot behavior?
-  Архитектурное влияние: определяет UX contract, streaming, interruptibility и granularity промежуточных шагов.
+В реальной работе этот этап нужен не только в начале проекта.
 
-### Risk & safety
-- Что происходит, если модель ошибается?
-  Архитектурное влияние: если цена ошибки высока, нужны guardrails, constrained generation, policy checks, human review и safe fallback.
-- Допустим ли ответ без grounding?
-  Архитектурное влияние: если нет, генерация должна быть restricted-to-evidence, а unsupported queries должны отклоняться.
-- Нужен ли human-in-the-loop как обязательный этап?
-  Архитектурное влияние: добавляет approval workflow, review queue, SLA для человека и audit logging.
-- Есть ли требования по privacy, compliance, residency или explainability?
-  Архитектурное влияние: меняет deployment model, data isolation, logging policy, retention и vendor choice.
+Он повторяется каждый раз, когда меняется продукт, риск или нагрузка.
 
-### Scale
-- Какой ожидается traffic: средний, peak, burst?
-  Архитектурное влияние: влияет на autoscaling, admission control, rate limiting и capacity planning.
-- Какая concurrency и токеновая нагрузка на запрос?
-  Архитектурное влияние: определяет bottleneck в model serving, необходимость batching, caching и cost controls.
-- Какой процент запросов требует long context или retrieval-heavy processing?
-  Архитектурное влияние: меняет storage strategy, chunking, prompt budget и split между cheap path и expensive path.
-- Сколько стоит ошибка в cost estimation?
-  Архитектурное влияние: при высоком token volume обязательны quotas, usage governance, caching и model tiering.
+## Основные понятия
 
-## Decision heuristics (requirements → architecture)
-Ниже не абстрактные советы, а прямые эвристики перевода требований в дизайн.
+### Требование (Requirement)
+Требование — это то, что система обязана делать или соблюдать.
 
-- Если ответы должны быть grounded в internal data:
-  → использовать RAG;
-  → ввести access-aware retrieval;
-  → требовать citations;
-  → ограничить генерацию данными из approved sources;
-  → добавить fallback «insufficient evidence».
-- Если freshness требований измеряется минутами или часами:
-  → строить incremental ingestion;
-  → уменьшать reliance на offline preprocessing;
-  → проектировать cache invalidation;
-  → не полагаться только на периодический reindex.
-- Если latency budget `<2s`:
-  → ограничивать context size;
-  → сокращать retrieval depth;
-  → использовать smaller/faster models;
-  → убирать необязательные стадии вроде expensive reranking;
-  → применять caching и precomputation.
-- Если качество важнее latency:
-  → допускать deeper retrieval;
-  → добавлять reranking;
-  → использовать larger models;
-  → расширять context window;
-  → разрешать multi-stage generation pipeline.
-- Если система выполняет actions:
-  → добавлять permission layer;
-  → вводить confirmation/approval для risky operations;
-  → проектировать idempotency и rollback;
-  → вести audit logging;
-  → отделять planning от execution.
-- Если ошибка модели дорогая:
-  → запрещать silent failure;
-  → включать uncertainty handling;
-  → вводить human review или explicit approval;
-  → строить safe fallback path;
-  → измерять policy violation и false acceptance.
-- Если есть multi-tenant или sensitive data:
-  → проектировать tenant isolation;
-  → ограничивать retrieval по ACL;
-  → фильтровать logs и traces;
-  → учитывать encryption, retention и residency.
-- Если нагрузка большая, а большинство запросов простые:
-  → строить tiered serving;
-  → направлять cheap requests в fast path;
-  → оставлять expensive reasoning только для minority path;
-  → добавлять admission control и quotas.
+Пример:
+«Ассистент должен отвечать только на основе внутренних документов».
 
-## Requirement → Architecture mapping
-- Высокая чувствительность к latency → small/fast models, shallow pipelines, aggressive caching, streaming, ограниченный context.
-- Высокое требование к качеству → deeper retrieval, reranking, larger context, stronger models, evaluation loop.
-- Высокий риск ошибки → guardrails, policy enforcement, human review, approval workflow, audit trail.
-- Требование grounded answers → RAG, source control, citations, evidence-based generation, refusal on missing evidence.
-- Высокая свежесть данных → incremental indexing, low-latency ingestion, cache invalidation, online retrieval.
-- Высокий traffic и concurrency → autoscaling, model multiplexing, batching, rate limiting, quota management.
-- Выполнение действий от лица пользователя → permission layer, action sandboxing, rollback, idempotency keys, execution logs.
-- Жёсткие compliance constraints → private deployment, tenant isolation, data minimization, restricted observability, policy-aware storage.
-- Conversational usage → session state, memory summarization, context compaction, conversation policy.
-- Batch/offline scenario → queue-based architecture, asynchronous workers, retry policy, throughput optimization вместо user-facing latency optimization.
+Это не деталь реализации.
 
-## Trade-offs
-- Больше уточняющих вопросов даёт более точный дизайн, но расходует интервью-время. Нужно задавать не все вопросы, а только architecture-changing questions.
-- Ранние assumptions ускоряют разговор, но могут увести дизайн в неверную сторону. Поэтому assumptions нужно делать явно и привязывать к решениям.
-- Сильное сужение scope повышает качество ответа, но может скрыть критичный edge case. Staff-level кандидат умеет сузить scope, не потеряв системные риски.
-- Жёсткий safety flow снижает риск, но увеличивает latency, операционную сложность и стоимость обработки.
-- Поддержка нескольких user segments делает систему полезнее, но почти всегда требует tenant-aware behavior, policy branching и более сложной evaluation matrix.
-- Универсальная архитектура выглядит впечатляюще, но часто хуже оптимизирована под реальную primary path.
+Это ограничение, которое меняет архитектуру.
 
-## Как выбирать
-Уточнять нужно в том порядке, в котором требования сильнее всего меняют архитектуру.
+### Функциональное требование (Functional Requirement)
+Функциональное требование описывает поведение системы.
 
-- Если неясен сам продукт, сначала уточнять пользователя, job-to-be-done и основной сценарий.
-- Если домен чувствительный, сначала уточнять risk, compliance, authority boundary и data boundaries.
-- Если система user-facing, сначала уточнять latency budget, interaction model и whether streaming matters.
-- Если это retrieval-heavy система, сначала уточнять source of truth, freshness, trust level и access model.
-- Если система выполняет действия, сначала уточнять approval flow, rollback strategy, blast radius и audit requirements.
+То есть что именно система должна делать.
 
-Хорошая эвристика: первым делом выяснять то, что меняет один из пяти слоёв архитектуры:
-- выбор модели;
-- выбор data layer;
-- необходимость retrieval;
-- необходимость human review;
-- требования к reliability, observability и fallback.
+Примеры:
+- отвечать на вопросы;
+- суммаризировать документы;
+- извлекать поля из договора;
+- запускать действие через API.
 
-Ещё одна полезная эвристика: если вопрос не меняет архитектуру, его ценность во время интервью низкая. Например, вопрос «какой UI?» часто менее важен, чем «может ли система отвечать без citations?» или «может ли она выполнять write-actions?».
+### Нефункциональное требование (Non-Functional Requirement, NFR)
+Нефункциональное требование описывает не саму функцию, а условия работы системы.
 
-## System design perspective
-- Где это находится в архитектуре:
-  В самом начале design discussion и затем повторно перед deep dive по критичным компонентам. Clarification phase не заканчивается полностью после первых вопросов; она продолжается, когда вскрываются новые ограничения.
-- С чем взаимодействует:
-  С [non-functional-requirements.md](./non-functional-requirements.md), [sla-slo-sli-basics.md](./sla-slo-sli-basics.md), [bottleneck-analysis.md](./bottleneck-analysis.md) и общей структурой интервью-ответа.
-- На какие решения влияет:
-  На выбор модели, retrieval-стратегию, chunking, caching, orchestration, memory layer, human-in-the-loop, tool execution, evaluation pipeline, observability, security controls и rollout strategy.
+Примеры:
+- ответ не дольше `2` секунд;
+- доступность `99.9%`;
+- данные нельзя выводить за пределы региона;
+- стоимость запроса ограничена.
 
-## Production reality
-В реальных системах требования почти никогда не приходят полными, непротиворечивыми и стабильными.
+Именно такие требования часто сильнее всего влияют на дизайн.
 
-- Требования часто неполные: продукт формулирует желаемый UX, но не знает operational constraints.
-- Требования часто неверные: stakeholder может просить «real-time assistant», хотя бизнес-процесс терпит async flow.
-- Требования часто конфликтуют: product хочет quality и feature breadth, infra хочет cost control и reliability, legal хочет ограничения на данные и retention.
-- Требования меняются со временем: сначала нужен chat assistant, потом tool execution, потом citations, потом compliance review.
+### Assumption (допущение)
+Assumption — это разумное предположение, которое команда делает, если данных пока не хватает.
 
-Инженерный подход в production состоит не в ожидании идеальной постановки, а в управлении неопределённостью:
-- делать assumptions явно и помечать их как temporary design inputs;
-- строить architecture around primary constraints, а не around hypothetical future scope;
-- проектировать expansion points только там, где change is likely;
-- регулярно пересматривать initial assumptions после запуска и первых production signals.
+Пример:
+«Предположим, что система обслуживает внутренних сотрудников, а не внешних клиентов».
 
-Сильный инженер не говорит «требования неясны, поэтому дизайн невозможен». Он говорит: «Я фиксирую следующие assumptions, потому что без них нельзя выбрать retrieval, latency path и risk controls; если assumptions изменятся, вот какие компоненты придётся пересмотреть».
+Хорошее допущение всегда проговаривается вслух.
 
-## Failure modes
-- Неверные требования → неверная архитектура.
-  Как проявляется: строится complex RAG system там, где задача решалась classification/routing; или, наоборот, делается generic chatbot без grounding для regulated domain.
-  Как детектить рано: ключевые компоненты нельзя связать с user value; интервьюер задаёт один новый факт, и половина дизайна становится ненужной.
-  Как исправлять: вернуться к primary use case, выкинуть необязательные слои, перепривязать каждый компонент к конкретному requirement.
-- Скрытые ограничения → система ломается позже.
-  Как проявляется: latency внезапно не проходит SLA, данные нельзя хранить в общем индексе, tool execution запрещён policy.
-  Как детектить рано: в обсуждении отсутствуют вопросы про compliance, access model, data freshness, authority boundary.
-  Как исправлять: явно перечислить unknowns, сделать assumptions, показать alternative architecture для другого набора ограничений.
-- Отсутствие risk analysis → production incidents.
-  Как проявляется: hallucinated answers попадают клиентам, модель запускает неверные actions, sensitive data утекает в prompt/logging pipeline.
-  Как детектить рано: кандидат обсуждает happy path, но не может назвать blast radius ошибки и кто несёт ответственность за final output.
-  Как исправлять: добавить risk tiering, guardrails, approval flow, safe fallback и audit logging.
-- Неразделение must-have и nice-to-have → overengineering.
-  Как проявляется: система перегружена memory, agents, reranking, evaluators и orchestration без доказанной необходимости.
-  Как детектить рано: много компонентов, но нет ясного ответа, какую requirement решает каждый.
-  Как исправлять: выделить primary path и secondary enhancements, упростить v1 architecture.
-- Неявные assumptions → спорная архитектура.
-  Как проявляется: дизайн выглядит логично только в голове кандидата, но не выдерживает смены одного скрытого допущения.
-  Как детектить рано: решения формулируются как будто все исходные данные известны, хотя это не так.
-  Как исправлять: проговорить assumptions вслух и связать их с архитектурой: «если latency strict, беру fast path; если нет, могу позволить deeper retrieval».
+Его нельзя прятать.
+
+### Source of Truth (источник истины)
+Source of Truth — это место, откуда система должна брать достоверные данные.
+
+Например:
+- CRM;
+- база внутренних документов;
+- каталог товаров;
+- policy database.
+
+Если источник истины не определён, система начинает опираться на догадки модели.
+
+Это опасно в production.
+
+### Grounding (опора на данные)
+Grounding — это подход, при котором ответ модели опирается на конкретные данные, а не только на знания из обучения.
+
+Пример:
+ассистент отвечает на вопрос, используя найденные документы компании.
+
+Если grounding обязателен, обычно нужна retrieval-архитектура и citations.
+
+### Retrieval (извлечение данных)
+Retrieval — это поиск релевантных данных перед ответом модели.
+
+Пример:
+сначала найти нужные документы, потом передать их в prompt.
+
+Retrieval нужен не всегда.
+
+Если задача простая, иногда хватает классификации, шаблонов или обычного search.
+
+### Latency (задержка)
+Latency — это время, за которое система отвечает.
+
+Для чат-продукта это часто одна из главных метрик.
+
+Для batch-системы она может быть менее важна.
+
+### Quality (качество)
+Quality — это не абстрактное «хорошо отвечает».
+
+Качество нужно разложить на измеримые свойства.
+
+Например:
+- factuality;
+- groundedness;
+- citation accuracy;
+- task success rate;
+- human acceptance rate.
+
+Пока качество не измерено, его нельзя проектировать.
+
+### Authority Boundary (граница полномочий)
+Authority Boundary — это граница того, что системе разрешено делать.
+
+Пример:
+ассистент может предложить письмо, но не может отправить его сам.
+
+Или:
+агент может читать данные, но не может делать `write`-операции без подтверждения.
+
+Эта граница напрямую влияет на permission layer, audit logging и approval flow.
+
+### Human-in-the-Loop
+Human-in-the-Loop — это этап, на котором человек проверяет или подтверждает действие системы.
+
+Он нужен там, где ошибка слишком дорогая.
+
+Например:
+- финансовые операции;
+- юридические ответы;
+- изменение записей в системах;
+- ответы в regulated domains.
+
+## Пример
+Допустим, вам дали задачу: «Нужен AI-ассистент для сотрудников компании».
+
+Если не уточнять требования, можно сразу предложить:
+- `LLM`;
+- vector database;
+- RAG;
+- memory;
+- orchestration;
+- tool calling.
+
+Но это ещё не дизайн.
+
+Это набор компонентов без причины.
+
+Теперь добавим уточнения:
+- пользователь — сотрудник службы поддержки;
+- задача — быстро находить ответ по внутренним policy-документам;
+- отвечать можно только на основе approved sources;
+- обязательны citations;
+- latency budget — до `3` секунд;
+- write-actions не нужны;
+- ошибка приводит к неверной консультации клиенту.
+
+После этого архитектура становится намного яснее.
+
+Скорее всего, здесь нужен RAG.
+
+Нужен доступ только к разрешённым документам.
+
+Нужны citations.
+
+Нужен safe fallback, если данных не хватает.
+
+А вот сложный agent framework уже может быть лишним.
+
+## Реальный сценарий
+Рассмотрим два похожих запроса.
+
+Запрос 1:
+«Сделай internal knowledge assistant для компании».
+
+Запрос 2:
+«Сделай AI-систему, которая помогает аналитикам находить информацию по внутренним документам, но не имеет права отвечать без ссылки на approved source, должна соблюдать tenant isolation и не может использовать внешний hosted inference из-за compliance».
+
+На словах это похожие задачи.
+
+На практике это две разные глубины постановки.
+
+Во втором случае уже понятно:
+- нужен grounding;
+- нужен controlled retrieval;
+- нужен private или compliant deployment;
+- нужен строгий access model;
+- нужна трассируемость ответа.
+
+То есть хорошие уточняющие вопросы экономят часы неправильного проектирования.
+
+## Как это применяется в системах
+Обычно уточнение требований идёт от продукта к архитектуре.
+
+Полезный порядок такой:
+
+1. Понять пользователя и его задачу.
+   Кто пользователь? Что он пытается получить? Что считается успешным результатом?
+
+2. Понять основную функцию системы.
+   Это `Q&A`, summarization, extraction, generation, ranking, search или action execution?
+
+3. Уточнить вход и выход.
+   Что приходит на вход? Текст, документы, изображения, structured data?
+   Что должно выйти? Ответ, JSON, список документов, действие через API?
+
+4. Определить режим работы.
+   Система работает в real-time или асинхронно?
+   Это one-shot сценарий или диалог?
+
+5. Разделить must-have и nice-to-have.
+   Это защищает от overengineering.
+
+6. Уточнить NFR.
+   Важно спросить про latency, throughput, availability, cost, privacy, security, residency и compliance.
+
+7. Определить источник истины.
+   Нужно понять, на какие данные можно опираться и как часто они обновляются.
+
+8. Понять риск ошибки.
+   Что произойдёт, если система ошибётся?
+   Будет лёгкое неудобство или production incident?
+
+9. Зафиксировать assumptions.
+   Если что-то неясно, допущение нужно назвать и привязать к архитектуре.
+
+## Связь с архитектурой
+Хорошее уточнение требований напрямую меняет ключевые архитектурные решения.
+
+### Требования и выбор модели
+Если latency budget жёсткий, обычно приходится брать более быструю модель и сокращать pipeline.
+
+Если задача сложная и reasoning важнее скорости, можно позволить более сильную модель и многошаговый flow.
+
+Если нужен multimodal input, меняется класс модели и preprocessing pipeline.
+
+Если нужен строго валидный JSON, может понадобиться constrained decoding и validation layer.
+
+### Требования и retrieval
+Если ответы должны опираться на внутренние данные, обычно нужен Retrieval-Augmented Generation (RAG).
+
+Если данные должны быть свежими в пределах минут или часов, нужен incremental ingestion и cache invalidation.
+
+Если обязательны citations, нужен source attribution layer.
+
+Если система не имеет права отвечать без доказательства, нужен fallback вида `insufficient evidence`.
+
+### Требования и interaction model
+Если система работает в real-time, архитектура тяготеет к synchronous API и streaming.
+
+Если допустим async flow, можно использовать job queue, workers и progress tracking.
+
+Если продукт conversational, нужен session state, memory strategy и compaction истории.
+
+Если система выполняет действия, нужен execution layer, permission checks, idempotency и audit trail.
+
+### Требования и risk controls
+Если ошибка модели дорогая, нужны guardrails, approval flow, safe fallback и human review.
+
+Если есть sensitive data, нужны tenant isolation, access control, фильтрация логов и ограничения на observability.
+
+Если есть compliance, это влияет на deployment model, vendor choice, residency и retention policy.
 
 ## Частые ошибки
-- Начинать с выбора `LLM`, vector database или agent framework до формулировки primary requirement.
-- Не разделять product goal, system behavior и implementation detail.
-- Спрашивать только про масштаб и игнорировать quality, safety, governance и authority boundary.
-- Не различать latency для user-facing flow и latency для offline ingestion/evaluation pipeline.
-- Оставлять термин «качество» неопределённым и не переводить его в measurable properties.
-- Не озвучивать assumptions там, где исходных данных недостаточно.
-- Собирать длинный список generic questions вместо architecture-driving questions.
-- Не показывать, как один изменённый requirement перестраивает дизайн.
 
-## Как to stand out in interview (requirements phase)
-Слабый кандидат:
-- задаёт generic questions, которые мало что меняют в архитектуре;
-- быстро прыгает к знакомому паттерну;
-- говорит о компонентах раньше, чем о требованиях;
-- не фиксирует assumptions.
+### Начинать с компонентов, а не с задачи
+Частая ошибка — сразу предлагать `LLM`, vector DB и agents.
 
+Такой подход маскирует отсутствие понимания проблемы.
+
+Сначала нужна задача.
+
+Потом ограничения.
+
+Потом архитектура.
+
+### Не разделять product goal и implementation detail
+«Пользователь должен получить точный ответ по policy-документам» — это requirement.
+
+«Нужно добавить reranker» — это уже возможная реализация.
+
+Если смешать эти уровни, дизайн станет хаотичным.
+
+### Оставлять слово «качество» без расшифровки
+Качество нужно переводить в метрики.
+
+Иначе команда не понимает, что именно улучшать.
+
+Например, в одной системе качество — это factuality.
+
+В другой — format correctness.
+
+В третьей — action success rate.
+
+### Не спрашивать про authority boundary
+Если не уточнить, может ли система выполнять действия, архитектура может стать слишком слабой или слишком сложной.
+
+Read-only assistant и action-taking agent — это разные классы систем.
+
+### Игнорировать источник истины
+Если неясно, каким данным можно доверять, система начинает отвечать на основе параметров модели, а не на основе approved sources.
+
+Это особенно опасно в enterprise и regulated environments.
+
+### Не проговаривать assumptions
+На интервью и в работе входные данные почти всегда неполные.
+
+Слабый подход — молча выбрать один вариант.
+
+Сильный подход — сказать:
+«Я предполагаю X. Если вместо этого верно Y, архитектура изменится вот так».
+
+## Где обычно ошибаются
+Чаще всего ошибка происходит в одном из трёх мест.
+
+Первое место — начало разговора.
+
+Команда слишком рано выбирает знакомый паттерн.
+
+Например, строит RAG там, где хватило бы обычного search или classification.
+
+Второе место — работа с риском.
+
+Команда обсуждает happy path, но не спрашивает, что считается недопустимой ошибкой.
+
+Из-за этого позже забывают про approval, fallback и audit trail.
+
+Третье место — работа с ограничениями.
+
+Люди спрашивают про масштаб, но забывают про data freshness, compliance, access model и tenant isolation.
+
+Именно такие ограничения часто ломают красивую архитектуру уже после запуска.
+
+## Production детали и trade-offs
+В production требования редко бывают полными и стабильными.
+
+Обычно происходит одно или сразу несколько из этих событий:
+- продукт хочет широкий scope;
+- infra хочет контролировать cost;
+- security хочет ограничить доступ к данным;
+- legal вводит правила по retention и residency;
+- бизнес позже просит tool execution или auditability.
+
+Поэтому у уточнения требований есть trade-offs.
+
+### Больше вопросов против времени
+Чем больше вопросов вы задаёте, тем точнее будет дизайн.
+
+Но время ограничено.
+
+Особенно на интервью.
+
+Поэтому лучшие вопросы — не любые, а architecture-changing questions.
+
+То есть вопросы, ответ на которые реально меняет систему.
+
+### Быстрые assumptions против риска ошибки
+Assumptions ускоряют обсуждение.
+
+Но они могут увести дизайн не туда.
+
+Поэтому assumptions нужно делать явно.
+
+Нужно сразу показывать, какое решение на них опирается.
+
+### Универсальная архитектура против оптимальной архитектуры
+Можно попытаться сделать систему «на все случаи».
+
+Обычно это приводит к лишней сложности.
+
+На практике лучше строить architecture around primary path.
+
+Точки расширения стоит оставлять только там, где изменения действительно вероятны.
+
+### Safety против latency и cost
+Если добавить human review, approval flow, policy checks и строгую валидацию, риск снизится.
+
+Но latency и операционная сложность вырастут.
+
+Иногда это правильно.
+
+Иногда нет.
+
+Всё зависит от цены ошибки.
+
+## Как это применять на интервью
+Полезно уточнять требования в таком порядке:
+
+1. Пользователь и primary use case.
+2. Основная функция системы.
+3. Источник истины и data boundaries.
+4. Risk profile и authority boundary.
+5. Latency, throughput и другие NFR.
+6. Must-have и nice-to-have.
+7. Явные assumptions.
+
+Хороший ориентир простой:
+
+Если вопрос не меняет архитектуру, его ценность ниже.
+
+Например, вопрос про UI часто менее важен, чем вопрос:
+«Может ли система отвечать без citations?»
+
+Или:
+«Может ли она выполнять write-actions от имени пользователя?»
+
+## Как выглядит сильный ответ
 Сильный кандидат:
-- задаёт architecture-changing questions;
-- группирует требования по влиянию на модель, данные, latency, safety и scale;
-- явно разделяет must-have и nice-to-have;
-- проговаривает assumptions и строит дизайн поверх них.
+- задаёт вопросы, которые меняют архитектуру;
+- разделяет functional requirements и NFR;
+- переводит размытые слова в измеримые свойства;
+- проговаривает assumptions;
+- связывает каждый крупный компонент с конкретным requirement.
 
-Staff-level кандидат:
-- замечает скрытые ограничения ещё до того, как интервьюер их озвучит;
-- переформулирует задачу так, чтобы обсуждать system constraints, а не только feature request;
-- управляет направлением разговора через приоритизацию неизвестных;
-- показывает несколько архитектурных веток и объясняет, какое requirement переключает одну ветку на другую;
-- демонстрирует не просто знание компонентов, а умение снижать неопределённость и управлять risk/cost/quality trade-offs.
+Слабый кандидат:
+- рано прыгает к знакомому стеку;
+- обсуждает компоненты раньше ограничений;
+- не определяет источник истины;
+- не обсуждает риск ошибки;
+- не показывает, как изменение requirement перестроит дизайн.
 
-Практический признак Staff-level поведения: кандидат не просто спрашивает «нужен ли RAG?», а спрашивает «может ли система отвечать без опоры на approved internal sources, и что считается incident, если модель ошибётся?». Это сразу переводит разговор в плоскость architecture-defining constraints.
+Staff-level сигнал выглядит ещё сильнее.
 
-## Метрики / как оценивать
-- Доля ключевых архитектурных решений, которые напрямую выводятся из требований.
-- Количество критичных unknowns, оставшихся после clarification phase.
-- Качество приоритизации: что является must-have, а что optional.
-- Согласованность между stated requirements и proposed architecture.
-- Явность assumptions и качество их обоснования.
-- Способность объяснить, какое изменённое требование перестроит модель, retrieval или safety architecture.
+Такой кандидат не просто задаёт вопросы.
 
-## Вопросы на интервью
-- Какой уточняющий вопрос сильнее всего изменит архитектуру enterprise copilot и почему?
-- Как поменяется дизайн, если ассистент может отвечать только на основе approved internal documents?
-- Какие assumptions безопасно сделать, если интервьюер не дал цифры по latency и traffic?
-- Как превратить «высокое качество ответа» в инженерно измеримую цель?
-- В какой момент нужно перестать уточнять и перейти к дизайну?
-- Какие hidden constraints вы бы проверили до выбора `LLM` или RAG stack?
+Он управляет неопределённостью.
+
+Он сразу видит скрытые ограничения.
+
+И он умеет сказать:
+«Если нужен grounded assistant с citations и strict compliance, я иду в одну архитектурную ветку. Если допускается generic assistant без write-actions, я выберу более простой вариант».
+
+## Метрики и признаки хорошего уточнения
+Уточнение требований прошло хорошо, если:
+- ключевые архитектурные решения можно прямо вывести из требований;
+- осталось мало критичных unknowns;
+- must-have и optional вещи разделены;
+- assumptions названы явно;
+- можно объяснить, какое изменённое требование перестроит retrieval, model choice или safety layer.
+
+## Вопросы, которые реально меняют архитектуру
+Ниже примеры сильных уточняющих вопросов:
+
+- Кто основной пользователь системы?
+- Что считается успешным результатом?
+- Можно ли отвечать без опоры на approved internal sources?
+- Обязательны ли citations?
+- Может ли система выполнять действия или только предлагать их?
+- Что считается недопустимой ошибкой?
+- Насколько свежими должны быть данные?
+- Есть ли ограничения по privacy, compliance, residency или vendor choice?
+- Нужен ли ответ в real-time или допустим async flow?
+- Какой процент запросов относится к тяжёлому пути: long context, retrieval-heavy, multi-step reasoning?
 
 ## Связанные темы
 - [non-functional-requirements.md](./non-functional-requirements.md)
 - [sla-slo-sli-basics.md](./sla-slo-sli-basics.md)
+- [bottleneck-analysis.md](./bottleneck-analysis.md)
 - [system-design-answer-framework.md](./system-design-answer-framework.md)
 - [../interview/clarifying-questions.md](../interview/clarifying-questions.md)
 - [../QUESTION_BANK.md](../QUESTION_BANK.md)
 
-## TODO / Deep dive
-- Чеклисты уточнения требований для chat systems, copilots, agents и batch AI systems.
-- Примеры того, как одно изменённое требование перестраивает архитектуру.
-- Библиотека хороших default assumptions для интервью.
-- Набор canonical requirement patterns: low-latency assistant, high-risk copilot, internal knowledge bot, action-taking agent.
+## Итог
+Уточнение требований — это этап, на котором неясная идея превращается в инженерную постановку.
+
+Его задача не в том, чтобы собрать длинный список вопросов.
+
+Его задача в том, чтобы найти ограничения, которые меняют архитектуру.
+
+Именно здесь определяется:
+- нужен ли RAG;
+- нужен ли human review;
+- где источник истины;
+- насколько важны latency, quality и cost;
+- может ли система действовать сама;
+- какие ошибки считаются инцидентом.
+
+Хороший дизайн начинается не с компонентов.
+
+Хороший дизайн начинается с правильно уточнённых требований.
+
+## Короткое резюме
+Сначала поймите, кто пользователь и что для него считается успехом.
+
+Потом уточните данные, риск, полномочия системы и NFR.
+
+Затем сделайте assumptions там, где информации не хватает.
+
+И только после этого выбирайте архитектуру.
+
+Если требование не меняет систему, его важность ниже.
+
+Если меняет, это и есть ключевой вопрос.
