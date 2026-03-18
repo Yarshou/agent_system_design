@@ -1,35 +1,35 @@
-# Question Bank
+# Банк вопросов
 
 ## Foundations
-- How do you clarify ambiguous product requirements in an AI system design interview?
-- Which non-functional requirements matter most for an internal copilot versus a customer-facing assistant?
-- How would you identify the bottleneck in a slow inference pipeline?
+- Как ты уточняешь неоднозначные product requirements на интервью по AI system design?
+- Какие нефункциональные требования важнее для internal copilot по сравнению с customer-facing assistant?
+- Как бы ты нашёл bottleneck в медленном inference pipeline?
 
 ## LLM Systems
-- Why are prefill and decode treated differently in serving optimization?
-- What problem does KV cache solve, and what does it cost?
-- When should you use dynamic batching?
+- Почему prefill и decode обычно оптимизируют по-разному?
+- Какую проблему решает KV cache и какой ценой?
+- Когда имеет смысл использовать dynamic batching?
 
 ## RAG and Search
-- How do chunking strategy and embedding choice affect answer quality?
-- What is the difference between retrieval and reranking?
-- When is metadata filtering essential?
+- Как стратегия chunking и выбор embeddings влияют на качество ответа?
+- В чём разница между retrieval и reranking?
+- В каких случаях критична фильтрация по метаданным?
 
 ## Fine-Tuning
-- When is fine-tuning a better choice than RAG?
-- What are the practical benefits of LoRA and QLoRA?
-- How would you evaluate a preference-tuned model before rollout?
+- Когда fine-tuning лучше подходит, чем RAG?
+- В чём практическая польза LoRA и QLoRA?
+- Как бы ты оценивал модель после preference tuning перед rollout?
 
 ## Production Systems
-- How do you design for bursty traffic without overprovisioning?
-- What should be monitored in an LLM product besides latency and uptime?
-- How would you design fallback behavior when the primary model is unavailable?
+- Как проектировать систему под bursty traffic без избыточного provisioned capacity?
+- Что нужно мониторить в LLM-продукте кроме latency и uptime?
+- Как бы ты спроектировал fallback behavior, если основная модель недоступна?
 
 ## Security and Governance
-- How does prompt injection differ from classic input validation failures?
-- What controls reduce the risk of data leakage in AI systems?
-- What does AI governance add beyond security?
+- Чем prompt injection отличается от классических ошибок input validation?
+- Какие controls снижают риск data leakage в AI-системах?
+- Что AI governance добавляет поверх security?
 
 ## Practice advice
-- Answer in layers: requirements, high-level design, detailed components, trade-offs, failure modes, and metrics.
-- Use the files in [interview](./interview/README.md) to turn these questions into structured responses.
+- Отвечай слоями: requirements, high-level design, detailed components, trade-offs, failure modes и metrics.
+- Используй файлы из [interview](./interview/README.md), чтобы превращать эти вопросы в структурированные ответы.

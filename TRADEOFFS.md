@@ -1,23 +1,23 @@
 # Tradeoffs
 
-| Decision Area | Option A | Option B | Main Trade-off |
+| Область решения | Вариант A | Вариант B | Главный trade-off |
 | --- | --- | --- | --- |
-| Knowledge updates | Prompt only | RAG | Simplicity vs freshness |
-| Model adaptation | RAG | Fine-tuning | External knowledge vs behavior change |
-| Search quality | Exact search | ANN | Accuracy vs latency/cost |
-| Vector indexing | HNSW | IVF | Read latency vs memory/build cost |
-| Compression | Full precision | Quantization | Quality margin vs memory savings |
-| Traffic handling | Real-time only | Queue-assisted | Low delay vs stability under bursts |
-| Reliability | Single model | Fallback cascade | Simplicity vs resilience |
-| Evaluation | Offline only | Offline + online | Speed of iteration vs realism |
-| Serving | Static capacity | Autoscaling | Predictability vs efficiency |
-| Safety | Light filtering | Multi-layer guardrails | User freedom vs control |
-| Observability | Basic metrics | Full traces + metrics | Lower overhead vs stronger diagnosis |
-| Training data | Human-labeled | Synthetic-augmented | Quality control vs scale |
+| Обновление знаний | Только prompt | RAG | Простота vs свежесть |
+| Адаптация модели | RAG | Fine-tuning | Внешние знания vs изменение поведения |
+| Качество поиска | Точный поиск | ANN | Точность vs задержка/стоимость |
+| Индексация векторов | HNSW | IVF | Задержка чтения vs память/стоимость построения |
+| Сжатие | Полная точность | Квантизация | Запас по качеству vs экономия памяти |
+| Обработка трафика | Только real-time | С очередью | Низкая задержка vs стабильность при всплесках |
+| Надёжность | Одна модель | Fallback cascade | Простота vs устойчивость |
+| Оценка | Только offline | Offline + online | Скорость итераций vs реалистичность |
+| Serving | Статическая ёмкость | Autoscaling | Предсказуемость vs эффективность |
+| Безопасность | Лёгкая фильтрация | Многослойные guardrails | Свобода пользователя vs контроль |
+| Observability | Базовые метрики | Полные traces + metrics | Меньший overhead vs более сильная диагностика |
+| Данные для обучения | Размеченные людьми | Дополненные синтетикой | Контроль качества vs масштаб |
 
-## How to use this table
-- Start from the user requirement, not the technology preference.
-- Evaluate cost, latency, quality, and operational complexity together.
-- Revisit trade-offs after traffic and failure patterns become clear.
+## Как использовать эту таблицу
+- Начинайте с требований пользователя, а не с технологических предпочтений.
+- Оценивайте cost, latency, quality и операционную сложность вместе.
+- Пересматривайте trade-offs после того, как становятся ясны профиль трафика и паттерны отказов.
 
-See also [01-foundations/non-functional-requirements.md](./01-foundations/non-functional-requirements.md) and [05-fine-tuning/prompt-vs-rag-vs-finetuning.md](./05-fine-tuning/prompt-vs-rag-vs-finetuning.md).
+См. также [01-foundations/non-functional-requirements.md](./01-foundations/non-functional-requirements.md) и [05-fine-tuning/prompt-vs-rag-vs-finetuning.md](./05-fine-tuning/prompt-vs-rag-vs-finetuning.md).

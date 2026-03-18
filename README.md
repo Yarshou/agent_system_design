@@ -1,28 +1,28 @@
 # AI System Design
 
-A structured knowledge base for learning, interview preparation, and practical system design involving modern AI applications. The repository focuses on the decisions that appear between model capability and production reality: latency, retrieval quality, reliability, observability, governance, and cost.
+Структурированная база знаний для обучения, подготовки к интервью и практического проектирования систем с современными AI-приложениями. Репозиторий сфокусирован на решениях, которые возникают между возможностями модели и реальностью production: задержка (latency), качество retrieval, надёжность, наблюдаемость (observability), governance и стоимость.
 
-## What this repository covers
-- Foundations for framing AI system requirements.
-- LLM serving concepts such as decoding, KV cache, batching, and context management.
-- Retrieval-augmented generation, vector search, and relevance tuning.
-- Fine-tuning strategies and when not to use them.
-- MLOps, scalability, observability, and governance.
-- Reusable interview structures and topic templates.
+## Что покрывает этот репозиторий
+- Базовые принципы формулирования требований к AI-системам.
+- Концепции serving для больших языковых моделей (Large Language Models, LLMs): decoding, KV cache, batching и управление контекстом.
+- Retrieval-augmented generation (RAG), векторный поиск и настройка релевантности.
+- Стратегии fine-tuning и случаи, когда его не стоит использовать.
+- MLOps, масштабируемость, наблюдаемость и governance.
+- Переиспользуемые структуры ответов для интервью и шаблоны тем.
 
-## How to use it
-- Start with [LEARNING_PATH.md](./LEARNING_PATH.md) for sequencing.
-- Use [INDEX.md](./INDEX.md) as the main navigation page.
-- Review [GLOSSARY.md](./GLOSSARY.md) when terms become overloaded.
-- Use [QUESTION_BANK.md](./QUESTION_BANK.md) for revision and mock interviews.
+## Как использовать репозиторий
+- Начните с [LEARNING_PATH.md](./LEARNING_PATH.md), чтобы пройти материал в правильной последовательности.
+- Используйте [INDEX.md](./INDEX.md) как основную точку навигации.
+- Обращайтесь к [GLOSSARY.md](./GLOSSARY.md), когда термины начинают перегружаться смыслом.
+- Используйте [QUESTION_BANK.md](./QUESTION_BANK.md) для повторения и mock interviews.
 
-## Design principles
-- Short, consistent topic files.
-- Interview-oriented but production-aware.
-- Strong linking between related concepts.
-- Easy to expand into deep dives later.
+## Принципы организации
+- Короткие и консистентные файлы по темам.
+- Фокус на интервью, но с учётом production-реалий.
+- Плотная связность между смежными концепциями.
+- Возможность безболезненно расширять темы в глубокие разборы.
 
-## Repository map
+## Карта репозитория
 - [01-foundations](./01-foundations/README.md)
 - [02-llm-systems](./02-llm-systems/README.md)
 - [03-rag](./03-rag/README.md)

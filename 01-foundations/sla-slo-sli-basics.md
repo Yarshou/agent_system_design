@@ -1,47 +1,115 @@
-# SLA, SLO, and SLI Basics
+# Основы SLA, SLO и SLI (SLA, SLO, SLI Basics)
 
-## What it is
-SLIs are measurements, SLOs are internal targets on those measurements, and SLAs are external commitments tied to consequences.
+## Что это
+Показатель уровня сервиса (Service Level Indicator, SLI), целевой уровень сервиса (Service Level Objective, SLO) и соглашение об уровне сервиса (Service Level Agreement, SLA) — это связанные, но разные понятия:
 
-## Why it matters
-These terms are often used loosely. In AI systems, unclear reliability language leads to bad expectations between engineering, product, and customers.
+- `SLI` — это измеримый показатель.
+- `SLO` — это внутренняя целевая планка для этого показателя.
+- `SLA` — это внешнее обязательство перед клиентом, обычно с последствиями при нарушении.
 
-## How it works
-Choose an SLI that captures meaningful behavior such as successful response rate, P95 latency, or grounded-answer rate. Set an SLO that reflects what the team aims to deliver. Only define an SLA when there is a business commitment and support process behind it.
+Для AI-систем разница особенно важна, потому что простая доступность endpoint не равна полезности системы. Endpoint может быть «жив», но при этом отвечать слишком медленно, некачественно или небезопасно.
 
-## Key components / parameters
-- Indicator definition.
-- Measurement window.
-- Target value.
-- Error budget.
-- Escalation or remediation path.
+## Зачем это нужно
+Эти термины создают общий язык между engineering, product, operations и business.
+
+- `SLI` показывает, что реально происходит в системе.
+- `SLO` задаёт инженерную цель.
+- `SLA` описывает, что компания обещает внешнему пользователю.
+
+Если путать эти уровни, то команда либо обещает слишком много, либо измеряет не то, что чувствует пользователь. В AI-системах это особенно опасно: можно держать высокий uptime, но при этом иметь плохую groundedness, высокий timeout rate или нестабильный tool success rate.
+
+## Как это работает
+Правильный порядок такой: сначала `SLI`, потом `SLO`, и только затем — при необходимости — `SLA`.
+
+1. Выбрать meaningful SLI.
+   Метрика должна отражать пользовательское поведение, а не только состояние инфраструктуры. Например: success rate, `p95 latency`, grounded answer rate, retrieval success rate, tool completion rate.
+2. Построить SLO поверх SLI.
+   Нужно задать целевое значение и окно измерения, например: `99.5%` успешных запросов за 30 дней или `p95 < 2s`.
+3. Определить error budget.
+   Error budget показывает, сколько деградации команда может допустить до того, как придётся замедлить релизы или заняться стабилизацией.
+4. Поднимать в SLA только то, что организация реально умеет поддерживать.
+   Внешнее обязательство имеет смысл только тогда, когда есть процессы эскалации, измерения и компенсации.
+5. Использовать эти сущности как инструмент управления.
+   SLO влияет на rollout policy, alerting, release gating, incident response и capacity planning.
+
+## Ключевые компоненты / параметры
+- Определение индикатора:
+  что именно измеряется и что считается успешным результатом.
+- Окно измерения:
+  минута, час, rolling 7 days, rolling 30 days.
+- Популяция:
+  все запросы, premium tenants, только write-actions, только user-visible sessions.
+- Целевое значение:
+  например `99.9%`, `p95 < 2s`, grounded citation rate выше `98%`.
+- Error budget:
+  допустимый объём ошибок или деградации.
+- Scope обязательства:
+  какие клиенты, регионы, тарифы и сценарии покрываются.
 
 ## Trade-offs
-- Tight SLOs improve user experience but reduce release flexibility.
-- Too many SLIs create noise and weak ownership.
+- Более жёсткий SLO улучшает стабильность, но уменьшает скорость изменений и увеличивает стоимость operations.
+- Слишком много SLI создают шум и размывают ownership.
+- Инфраструктурный SLI проще считать, но он может не отражать AI-specific failures.
+- Quality-oriented SLI полезнее для AI, но их сложнее валидировать автоматически.
+- Широкий SLA повышает доверие клиента, но увеличивает юридический и операционный риск.
 
-## Where it is used in system design
-For reliability planning, alerting thresholds, rollout policy, and customer contracts.
+## Как выбирать
+Выбирать нужно те индикаторы, которые ближе всего к реальной пользовательской ценности.
 
-## Common mistakes
-- Confusing SLOs with SLAs.
-- Tracking metrics that do not reflect user value.
-- Ignoring quality-related indicators for AI outputs.
+- Для базового health нужны availability и latency SLI.
+- Для AI-систем, где важна корректность, нужны quality SLI: grounded answer rate, citation accuracy, extraction accuracy.
+- Для agentic systems важны workflow SLI: успешное выполнение действия, tool success rate, task completion rate.
+- SLA нужно использовать ограниченно: только для тех показателей, которые команда умеет стабильно измерять, защищать и исправлять.
 
-## Metrics / how to evaluate
-Relevant examples include uptime, timeout rate, grounded response rate, retrieval hit rate, and cost per request.
+Практическое правило: начать с небольшого набора высокосигнальных SLI, построить на них реалистичные SLO и не превращать каждый внутренний SLO во внешний SLA.
 
-## Interview questions
-- What is a good SLI for a RAG assistant?
-- Why should every SLO not become an SLA?
-- How do error budgets influence rollout speed?
+## System design perspective
+- Где это находится в архитектуре:
+  В обсуждении reliability, observability, customer commitments и release policy.
+- С чем взаимодействует:
+  С [non-functional-requirements.md](./non-functional-requirements.md), [bottleneck-analysis.md](./bottleneck-analysis.md), [../08-observability/llm-metrics.md](../08-observability/llm-metrics.md) и [../08-observability/alerting.md](../08-observability/alerting.md).
+- На какие решения влияет:
+  На fallback strategy, multi-provider routing, alert thresholds, canary rollout, error budget policy и степень redundancy.
 
-## Related topics
-- [Non-Functional Requirements](./non-functional-requirements.md)
-- [LLM Metrics](../08-observability/llm-metrics.md)
-- [Alerting](../08-observability/alerting.md)
+## Failure modes
+- Что ломается:
+  Команда измеряет не то, ставит нереалистичные цели или обещает SLA, который не может поддерживать операционно.
+- Почему:
+  Термины берутся из классического web reliability без адаптации под AI-specific failure modes: hallucinations, retrieval misses, tool misuse, degraded answer quality.
+- Как детектить:
+  Пользователи жалуются, хотя «uptime зелёный», алерты не помогают, SLO систематически нарушается или SLI не коррелируют с пользовательской болью.
+- Как исправлять:
+  Пересмотреть SLI с фокусом на user-visible outcomes, уменьшить их число, ввести error budget policy и жёстко разделить internal targets и external commitments.
+
+## Частые ошибки
+- Говорить `SLA`, когда имеется в виду `SLO`.
+- Считать uptime единственной метрикой надёжности.
+- Игнорировать quality и workflow success в AI-системах.
+- Выбирать SLI, которые удобны инженерно, но не важны пользователю.
+- Обещать жёсткий SLO без ресурсов, процессов и архитектуры, которые позволяют его держать.
+
+## Метрики / как оценивать
+- Availability SLI: successful request rate, timeout rate, dependency success rate.
+- Latency SLI: `p95 response latency`, first-token latency, tool round-trip latency.
+- Quality SLI: grounded answer rate, citation correctness, extraction accuracy, human review pass rate.
+- Workflow SLI: completed task rate, tool success rate, recovery rate after fallback.
+- SLO health: burn rate, remaining error budget, frequency of violations by tenant, region or feature.
+
+## Вопросы на интервью
+- В чём разница между SLI, SLO и SLA для production AI assistant?
+- Почему uptime endpoint недостаточен как метрика надёжности generative AI system?
+- Какие SLI ты бы выбрал для enterprise RAG assistant?
+- Когда внутренний SLO имеет смысл превращать во внешний SLA?
+- Как error budget должен влиять на rollout новых моделей и промптов?
+
+## Связанные темы
+- [non-functional-requirements.md](./non-functional-requirements.md)
+- [bottleneck-analysis.md](./bottleneck-analysis.md)
+- [../08-observability/llm-metrics.md](../08-observability/llm-metrics.md)
+- [../08-observability/alerting.md](../08-observability/alerting.md)
+- [../07-scalability-and-reliability/fallback-strategies.md](../07-scalability-and-reliability/fallback-strategies.md)
 
 ## TODO / Deep dive
-- Example SLIs for generative products.
-- Error budget policies for model releases.
-- SLA design for enterprise AI platforms.
+- Наборы SLI для chat, RAG, extraction и agentic systems.
+- Шаблоны error budget policy для AI platform teams.
+- Принципы выбора quality-метрик, которые можно поднимать до уровня SLA.

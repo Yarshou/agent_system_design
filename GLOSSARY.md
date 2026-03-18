@@ -1,25 +1,25 @@
-# Glossary
+# Глоссарий
 
-- **ANN**: Approximate nearest neighbor search used to trade exactness for speed in vector retrieval.
-- **Batching**: Grouping multiple requests so hardware utilization improves.
-- **Chunking**: Splitting source documents into retrieval units.
-- **Context window**: Maximum input tokens a model can consider in one pass.
-- **Decode**: Token-by-token generation stage after prompt processing.
-- **Embedding**: Dense vector representation of text, image, or other data.
-- **Guardrail**: Rule or model layer that constrains unsafe or invalid outputs.
-- **Hallucination**: Model output that is unsupported or incorrect.
-- **HNSW**: Graph-based ANN index optimized for low-latency search.
-- **IVF**: Inverted file index that narrows search to selected vector clusters.
-- **KV cache**: Stored attention keys and values reused during decoding.
-- **Latency**: Time from request arrival to usable response.
-- **LoRA**: Low-rank adaptation method for parameter-efficient fine-tuning.
-- **Prefill**: Stage where the model processes the input prompt and builds internal state.
-- **RAG**: Retrieval-augmented generation; combines retrieval with generation.
-- **Reranker**: Secondary model that improves ordering of retrieved candidates.
-- **SLA**: External service commitment.
-- **SLI**: Quantitative measurement of service behavior.
-- **SLO**: Internal target value for an SLI.
-- **Throughput**: Amount of work completed per unit time.
-- **Token**: Unit of text processed by modern language models.
-- **Tracing**: Capturing request flow across components for debugging and performance analysis.
-- **Vector database**: System optimized to store and search embeddings with filters and metadata.
+- **Приближённый поиск ближайших соседей (Approximate Nearest Neighbor, ANN)**: поиск похожих векторов с обменом точности на скорость.
+- **Батчинг (Batching)**: группировка нескольких запросов для лучшей загрузки оборудования.
+- **Чанкинг (Chunking)**: разбиение исходных документов на единицы retrieval.
+- **Окно контекста (Context window)**: максимальное число входных токенов, которое модель может обработать за один проход.
+- **Декодирование (Decode)**: стадия генерации токен за токеном после обработки промпта.
+- **Эмбеддинг (Embedding)**: плотное векторное представление текста, изображения или других данных.
+- **Гардрейл (Guardrail)**: правило или модельный слой, ограничивающий небезопасные или невалидные ответы.
+- **Галлюцинация (Hallucination)**: вывод модели, который не подтверждается данными или просто неверен.
+- **HNSW (Hierarchical Navigable Small World)**: графовый ANN-индекс, оптимизированный под поиск с низкой задержкой.
+- **IVF (Inverted File Index)**: индекс, который сужает поиск до выбранных кластеров векторов.
+- **KV-кэш (KV cache)**: сохранённые ключи и значения attention, повторно используемые при декодировании.
+- **Задержка (Latency)**: время от поступления запроса до полезного ответа.
+- **LoRA (Low-Rank Adaptation)**: метод параметрически эффективного fine-tuning на основе низкоранговой адаптации.
+- **Префилл (Prefill)**: стадия, на которой модель обрабатывает входной промпт и строит внутреннее состояние.
+- **RAG (Retrieval-Augmented Generation)**: подход, который сочетает retrieval и генерацию.
+- **Реранкер (Reranker)**: дополнительная модель, улучшающая порядок найденных кандидатов.
+- **SLA (Service Level Agreement)**: внешнее обязательство по уровню сервиса.
+- **SLI (Service Level Indicator)**: количественная метрика поведения сервиса.
+- **SLO (Service Level Objective)**: внутренняя целевая планка для SLI.
+- **Пропускная способность (Throughput)**: объём работы, выполняемый за единицу времени.
+- **Токен (Token)**: единица текста, которую обрабатывают современные языковые модели.
+- **Трассировка (Tracing)**: фиксация пути запроса через компоненты для отладки и анализа производительности.
+- **Векторная база данных (Vector database)**: система, оптимизированная для хранения и поиска эмбеддингов с фильтрами и метаданными.

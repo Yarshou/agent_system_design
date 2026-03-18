@@ -1,48 +1,123 @@
-# Requirements Clarification
+# Уточнение требований (Requirements Clarification)
 
-## What it is
-The process of converting a vague AI product request into explicit goals, users, constraints, and success criteria.
+## Что это
+Уточнение требований (Requirements Clarification) — это процесс, в котором неясный запрос вроде «спроектируй enterprise AI assistant» превращается в конкретную задачу с понятными пользователями, сценариями, ограничениями и критериями успеха.
 
-## Why it matters
-Many poor designs come from solving the wrong problem. Clarification prevents overengineering and helps justify trade-offs later.
+Для AI system design это не формальная вводная часть, а механизм, который определяет допустимую архитектуру. Система для customer support, coding copilot и internal research assistant может использовать одни и те же большие языковые модели (Large Language Models, LLMs), но требования к данным, задержке, quality loop, guardrails и fallback-поведению у них будут разными.
 
-## How it works
-Start by identifying the user, the core task, and the expected output quality. Then separate must-have functionality from nice-to-have features. Clarify traffic assumptions, data sources, latency expectations, and risk tolerance before selecting models or infrastructure.
+## Зачем это нужно
+Слабые дизайны часто ошибаются не в деталях реализации, а в том, что точно решают не ту задачу. Уточнение требований важно, потому что именно оно меняет архитектуру:
 
-## Key components / parameters
-- Primary user and use case.
-- Input and output format.
-- Volume, concurrency, and growth assumptions.
-- Acceptable latency, cost, and error rate.
-- Data freshness and compliance constraints.
+- определяет, нужен ли realtime inference или допустим batch-processing;
+- показывает, нужен ли retrieval (извлечение контекста) вообще;
+- задаёт главный ограничитель: latency, quality, cost, safety или compliance;
+- определяет, нужен ли human-in-the-loop как обязательный этап или только как fallback;
+- показывает, где находится реальная сложность: в model serving, в свежести данных, в tool execution или в governance.
+
+На интервью это особенно важно: сильный кандидат сначала сужает пространство задачи и только потом предлагает архитектуру. Слабый кандидат выбирает знакомый паттерн и потом пытается под него подогнать требования.
+
+## Как это работает
+Практически уточнение требований идёт от пользователя к системе.
+
+1. Определить основного пользователя и его job-to-be-done.
+   Нужно понять, кто пользуется системой, что именно он пытается сделать и какой результат считается успешным.
+2. Зафиксировать core task.
+   Это может быть генерация текста, question answering, summarization, extraction, ranking, tool use или orchestration агентного workflow.
+3. Уточнить входы, выходы и режим взаимодействия.
+   Какие типы данных поступают на вход, что должно выйти на выходе, нужен ли grounding, сколько длится сессия, синхронная система или асинхронная.
+4. Разделить must-have и nice-to-have.
+   Это защищает от переусложнения и помогает выбрать минимальную архитектуру, которую можно обосновать.
+5. Сделать явными нефункциональные требования (Non-Functional Requirements).
+   Нужно спросить про latency budget, throughput, availability, cost ceiling, security и compliance.
+6. Превратить «хорошее качество» в измеримый набор свойств.
+   Например: factuality, groundedness, hallucination rate, citation accuracy, task success rate, human acceptance rate.
+7. Уточнить границы данных и полномочий системы.
+   Какие источники являются source of truth, как часто они обновляются, какие есть права доступа, может ли система выполнять действия от лица пользователя.
+8. Явно зафиксировать assumptions.
+   Если часть данных не дана, нужно озвучить разумные предположения и двигаться дальше. Это делает дизайн управляемым и даёт интервьюеру возможность скорректировать направление.
+
+## Ключевые компоненты / параметры
+- Пользовательский сегмент: внешний пользователь, внутренний сотрудник, аналитик, разработчик, оператор.
+- Тип задачи: `Q&A`, summarization, extraction, generation, search, tool use, automation.
+- Режим взаимодействия: one-shot, conversational, batch, event-driven.
+- Контракт входа и выхода: текст, документы, изображения, structured data, API-actions.
+- Требования к качеству: точность, полнота, groundedness, стиль, безопасность, воспроизводимость.
+- Характеристики данных: свежесть, доверенность, владение, модель доступа, retention.
+- Профиль нагрузки: requests per second, concurrency, сезонные пики, токеновая нагрузка.
+- Риск-профиль: утечка данных, harmful output, финансовая ошибка, неверное действие.
+- Ограничения: latency, availability, cost, deployment model, geography, compliance.
+- Метрики успеха: task completion rate, adoption, resolution rate, override rate.
 
 ## Trade-offs
-- Fast assumptions speed discussion but increase risk.
-- Detailed clarification improves design quality but consumes interview time.
+- Больше уточняющих вопросов даёт более точный дизайн, но съедает время интервью.
+- Ранние assumptions ускоряют разговор, но могут увести архитектуру в неверную сторону.
+- Сильное сужение scope повышает качество ответа, но может скрыть критичный edge case.
+- Жёсткий safety-flow снижает риск, но увеличивает latency и операционную сложность.
+- Поддержка нескольких user segments делает систему полезнее, но почти всегда усложняет архитектуру.
 
-## Where it is used in system design
-At the beginning of every interview answer and every real architecture proposal.
+## Как выбирать
+Уточнять нужно в том порядке, в котором требования сильнее всего меняют архитектуру.
 
-## Common mistakes
-- Jumping to a model choice too early.
-- Ignoring edge cases and user segments.
-- Treating quality as subjective without defining it.
+- Если неясен сам продукт, сначала уточнять пользователя и основной сценарий.
+- Если домен чувствительный, сначала уточнять risk, compliance и data boundaries.
+- Если система user-facing, сначала уточнять latency budget и interaction model.
+- Если это retrieval-heavy система, сначала уточнять source of truth, freshness и access model.
+- Если система выполняет действия, сначала уточнять authority boundary, approval flow и rollback strategy.
 
-## Metrics / how to evaluate
-- Number of critical unknowns resolved.
-- Alignment between proposed design and stated constraints.
+Хорошая эвристика: первым делом выяснять то, что меняет один из пяти слоёв архитектуры:
+- выбор модели;
+- выбор data layer;
+- необходимость retrieval;
+- необходимость human review;
+- требования к reliability и fallback.
 
-## Interview questions
-- Which requirement would you clarify first for an enterprise copilot?
-- How do you turn “high quality” into measurable goals?
-- What assumptions are safe to make if the interviewer is silent?
+## System design perspective
+- Где это находится в архитектуре:
+  В самом начале design discussion, затем повторно перед глубокими разбором критичных компонентов.
+- С чем взаимодействует:
+  С [non-functional-requirements.md](./non-functional-requirements.md), [sla-slo-sli-basics.md](./sla-slo-sli-basics.md), [bottleneck-analysis.md](./bottleneck-analysis.md) и общей структурой ответа на интервью.
+- На какие решения влияет:
+  На выбор модели, retrieval-стратегию, caching, human-in-the-loop, orchestration, evaluation pipeline, observability и security controls.
 
-## Related topics
-- [Non-Functional Requirements](./non-functional-requirements.md)
-- [System Design Answer Framework](./system-design-answer-framework.md)
-- [Question Bank](../QUESTION_BANK.md)
+## Failure modes
+- Что ломается:
+  Система решает не ту задачу, оказывается слишком дорогой, слишком медленной или не проходит по требованиям к данным и качеству.
+- Почему:
+  Архитектура строится вокруг привычного паттерна, а не вокруг реальной потребности пользователя и ограничений среды.
+- Как детектить:
+  Компоненты нельзя обосновать через требования, trade-offs звучат общо, а ключевые решения появляются «потому что так обычно делают».
+- Как исправлять:
+  Перевести разговор обратно к пользователю, success criteria, ограничениям и явно связать каждый крупный компонент с конкретным требованием.
+
+## Частые ошибки
+- Начинать с выбора `LLM` или vector database.
+- Не разделять продуктовую цель и техническую реализацию.
+- Спрашивать только про масштаб и игнорировать качество, безопасность и data governance.
+- Не различать latency для user-facing flow и latency для offline pipeline.
+- Оставлять термин «качество» неопределённым.
+- Не озвучивать assumptions там, где исходных данных недостаточно.
+
+## Метрики / как оценивать
+- Доля ключевых архитектурных решений, которые напрямую выводятся из требований.
+- Количество критичных неизвестных, оставшихся после clarification phase.
+- Качество приоритизации: что является must-have, а что optional.
+- Согласованность между stated requirements и proposed architecture.
+
+## Вопросы на интервью
+- Какой уточняющий вопрос сильнее всего изменит архитектуру enterprise copilot?
+- Как поменяется дизайн, если ассистент может отвечать только на основе approved internal documents?
+- Какие assumptions безопасно сделать, если интервьюер не дал цифры по latency и traffic?
+- Как превратить «высокое качество ответа» в инженерно измеримую цель?
+- В какой момент нужно перестать уточнять и перейти к дизайну?
+
+## Связанные темы
+- [non-functional-requirements.md](./non-functional-requirements.md)
+- [sla-slo-sli-basics.md](./sla-slo-sli-basics.md)
+- [system-design-answer-framework.md](./system-design-answer-framework.md)
+- [../interview/clarifying-questions.md](../interview/clarifying-questions.md)
+- [../QUESTION_BANK.md](../QUESTION_BANK.md)
 
 ## TODO / Deep dive
-- Clarification checklists by product type.
-- Examples of good versus bad assumptions.
-- Mapping requirements to architecture decisions.
+- Чеклисты уточнения требований для chat systems, copilots, agents и batch AI systems.
+- Примеры того, как одно изменённое требование перестраивает архитектуру.
+- Библиотека хороших default assumptions для интервью.
