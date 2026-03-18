@@ -1,0 +1,25 @@
+# Glossary
+
+- **ANN**: Approximate nearest neighbor search used to trade exactness for speed in vector retrieval.
+- **Batching**: Grouping multiple requests so hardware utilization improves.
+- **Chunking**: Splitting source documents into retrieval units.
+- **Context window**: Maximum input tokens a model can consider in one pass.
+- **Decode**: Token-by-token generation stage after prompt processing.
+- **Embedding**: Dense vector representation of text, image, or other data.
+- **Guardrail**: Rule or model layer that constrains unsafe or invalid outputs.
+- **Hallucination**: Model output that is unsupported or incorrect.
+- **HNSW**: Graph-based ANN index optimized for low-latency search.
+- **IVF**: Inverted file index that narrows search to selected vector clusters.
+- **KV cache**: Stored attention keys and values reused during decoding.
+- **Latency**: Time from request arrival to usable response.
+- **LoRA**: Low-rank adaptation method for parameter-efficient fine-tuning.
+- **Prefill**: Stage where the model processes the input prompt and builds internal state.
+- **RAG**: Retrieval-augmented generation; combines retrieval with generation.
+- **Reranker**: Secondary model that improves ordering of retrieved candidates.
+- **SLA**: External service commitment.
+- **SLI**: Quantitative measurement of service behavior.
+- **SLO**: Internal target value for an SLI.
+- **Throughput**: Amount of work completed per unit time.
+- **Token**: Unit of text processed by modern language models.
+- **Tracing**: Capturing request flow across components for debugging and performance analysis.
+- **Vector database**: System optimized to store and search embeddings with filters and metadata.
